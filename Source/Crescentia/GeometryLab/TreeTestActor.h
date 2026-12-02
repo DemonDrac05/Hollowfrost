@@ -30,6 +30,15 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Trunk", meta = (ClampMin = "2"))
 	int32 NumRings = 32;
 	
+	UPROPERTY(EditAnywhere, Category = "Source")
+	TObjectPtr<UStaticMesh> SourceMesh;
+	
+	UPROPERTY(EditAnywhere, Category = "Source", meta = (ClampMin = "0"))
+	int32 SourceSection = 0;
+	
+	TArray<FProcMeshTangent> Tangents;
+	void BuildFromStaticMesh();
+	
 private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UProceduralMeshComponent> TrunkMesh;

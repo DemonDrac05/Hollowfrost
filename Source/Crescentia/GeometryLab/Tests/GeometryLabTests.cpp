@@ -3,13 +3,14 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
-constexpr int32 NumSegments = 96, NumRings = 100;
-constexpr double Radius = 30.0, Height = 300.0;
-constexpr int32 VertexI = 3;
-constexpr int32 VertexJ = 51;
 
 namespace GeometryLabTest
 {
+	
+	constexpr int32  NumSegments = 96, NumRings = 100;
+	constexpr double Radius = 30.0, Height = 300.0;
+	constexpr int32  VertexI = 3;
+	constexpr int32  VertexJ = 51;
 	constexpr double Tolerance = 0.001;
 	
 	static double PushOf(const FVector& Before, const FVector& After)
@@ -28,9 +29,9 @@ bool FTreeApplyGoldenTest::RunTest(const FString& Parameters)
 	TArray<FTreeCutRecord> Cuts;
 	TArray<FVector>		   Out;
 	
-	const double Angle = FMath::DegreesToRadians(360.0 * VertexI / NumSegments);
-	const double Z = Height * VertexJ / (NumRings - 1);
-	Base.Add(FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, Z));
+	const double Angle = FMath::DegreesToRadians(360.0 * GeometryLabTest::VertexI / GeometryLabTest::NumSegments);
+	const double Z = GeometryLabTest::Height * GeometryLabTest::VertexJ / (GeometryLabTest::NumRings - 1);
+	Base.Add(FVector(FMath::Cos(Angle) * GeometryLabTest::Radius, FMath::Sin(Angle) * GeometryLabTest::Radius, Z));
 	
 	FTreeCutRecord Cut; Cut.Flatness = 3.0; Cut.RimPower = 1.0; Cuts.Add(Cut);
 	
@@ -67,17 +68,24 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTreeApplyPropertiesTest,
 
 bool FTreeApplyPropertiesTest::RunTest(const FString& Parameters)
 {
-	//
-	return true;
-}
-
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTreeApplyEdgeCasesTest,
-	"Crescentia.GeometryLab.Apply.Properties",
-	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
-
-bool FTreeApplyEdgeCasesTest::RunTest(const FString& Parameters)
-{
-	//
+	TArray<FVector>		   Base;
+	TArray<FTreeCutRecord> Cuts;
+	TArray<FVector>		   Out;
+	
+	// TEST CASE 3: Empty cuts array =====> Expected: Out matches Base
+	const double Angle = FMath::DegreesToRadians(360.0 * GeometryLabTest::VertexI / GeometryLabTest::NumSegments);
+	const double Z = GeometryLabTest::Height * GeometryLabTest::VertexJ / (GeometryLabTest::NumRings - 1);
+	Base.Add(FVector(FMath::Cos(Angle) * GeometryLabTest::Radius, FMath::Sin(Angle) * GeometryLabTest::Radius, Z));
+	
+	TreeDeformation::Apply(Base, Cuts, Out);
+	TestEqual(TEXT("No cuts found"), Out, Base);
+	
+	// TEST CASE 4: Local point on Z =====> Expected: No modification on vertices
+	FTreeCutRecord Cut; Cut.LocalPoint = FVector(0,0,150); Cuts.Add(Cut);
+	
+	TreeDeformation::Apply(Base, Cuts, Out);
+	TestEqual(TEXT("Cut on axis is ignored"), Out, Base);
+	
 	return true;
 }
 

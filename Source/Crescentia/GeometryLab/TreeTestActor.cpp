@@ -1,6 +1,6 @@
 #include "TreeTestActor.h"
-
 #include "TreeDeformation.h"
+#include "KismetProceduralMeshLibrary.h"
 
 ATreeTestActor::ATreeTestActor()
 {
@@ -14,12 +14,62 @@ void ATreeTestActor::OnConstruction(const FTransform& Transform)
 {
 	Super::OnConstruction(Transform);
 	
-	BuildCyclinderData();
+	if (SourceMesh) BuildFromStaticMesh();
+	else BuildCyclinderData();
 	
 	TreeDeformation::Apply(BaseVertices,Cuts,DeformedVertices);
 	TreeDeformation::RecalculateNormals(DeformedVertices,Triangles,Normals);
 	
 	UploadMesh();
+}
+
+void ATreeTestActor::BuildFromStaticMesh()
+{
+	BaseVertices.Reset();
+	DeformedVertices.Reset();
+	
+	Triangles.Reset();
+	Tangents.Reset();
+	Normals.Reset();
+	UVs.Reset();
+	
+	UKismetProceduralMeshLibrary::GetSectionFromStaticMesh(
+		SourceMesh,
+		0,
+		SourceSection,
+		BaseVertices,
+		Triangles,
+		Normals,
+		UVs,
+		Tangents);
+	
+	if (BaseVertices.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Cannot extract vertices from source mesh"));
+		return;
+	}
+	
+	FBox Bounds(BaseVertices);
+	
+	UE_LOG(LogTemp, Log, TEXT("Vertices:   %d"), BaseVertices.Num());
+	UE_LOG(LogTemp, Log, TEXT("Triangles:  %d"), Triangles.Num() / 3);
+	UE_LOG(LogTemp, Log, TEXT("Bounds[Min]:  %s - Bounds[Max]: %s"), *Bounds.Min.ToString(), *Bounds.Max.ToString());
+	UE_LOG(LogTemp, Log, TEXT("Bounds[Center.X]:  %f - Bounds[Center.Y]: %f"), Bounds.GetCenter().X, Bounds.GetCenter().Y);
+	
+	const double CutZ = Cuts.Num() > 0 ? Cuts[0].LocalPoint.Z : 150.f;
+	
+	FBox Band(ForceInit);
+	for(const FVector& V: BaseVertices) if (FMath::Abs(V.Z - CutZ) <= 50.f) Band += V;
+	
+	if (Band.IsValid != 0)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Band[Center.X]:  %f - Band[Center.Y]: %f"), Band.GetCenter().X, Band.GetCenter().Y);
+		UE_LOG(LogTemp, Log, TEXT("Average trunk radius: %f"), (Band.GetSize().X + Band.GetSize().Y) / 4);
+	}
+	
+	DeformedVertices = BaseVertices;
+	
+	TrunkMesh->SetMaterial( 0, SourceMesh->GetMaterial(SourceSection));
 }
 
 void ATreeTestActor::BuildCyclinderData()
@@ -28,6 +78,7 @@ void ATreeTestActor::BuildCyclinderData()
 	DeformedVertices.Reset();
 	
 	Triangles.Reset();
+	Tangents.Reset();
 	Normals.Reset();
 	UVs.Reset();
 	
@@ -78,6 +129,6 @@ void ATreeTestActor::UploadMesh()
 		Normals,
 		UVs,
 		TArray<FColor>(),
-		TArray<FProcMeshTangent>(),
+		Tangents,
 		false);
 }

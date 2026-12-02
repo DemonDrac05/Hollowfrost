@@ -12,7 +12,7 @@ struct FTreeCutRecord
 	FVector LocalPoint = FVector(30.f, 0.f, 150.f);
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cut")
-	FVector LocalNormal = FVector(1.f, 0.f, 0.f);
+	FVector LocalNormal = FVector(-1.f, 0.f, 0.f);
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Cut")
 	float Width = 12.f;
