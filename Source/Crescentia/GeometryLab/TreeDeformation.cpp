@@ -44,9 +44,23 @@ void TreeDeformation::Apply(const TArray<FVector>& BaseVertices,
 	}
 }
 
+void TreeDeformation::ComputePushDepth(const TArray<FVector>& BaseVertices, const TArray<FVector>& DeformedVertices,
+	TArray<float>& OutDepthCm)
+{
+	if (BaseVertices.Num() != DeformedVertices.Num()){ OutDepthCm.Reset(); return; }
+	
+	OutDepthCm.SetNumUninitialized(BaseVertices.Num());
+	
+	for (int32 k = 0; k < BaseVertices.Num(); k++)
+	{
+		const float Depth = FMath::Max(BaseVertices[k].Size2D() - DeformedVertices[k].Size2D(), 0);
+		OutDepthCm[k] = Depth;
+	}
+}
+
 void TreeDeformation::RecalculateNormals(const TArray<FVector>& Vertices, 
-										 const TArray<int32>& Triangles, 
-										 TArray<FVector>& OutNormals)
+                                         const TArray<int32>& Triangles, 
+                                         TArray<FVector>& OutNormals)
 {
 	TArray<FVector> Sums;
 	Sums.Init(FVector::ZeroVector, Vertices.Num());

@@ -36,8 +36,8 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Source", meta = (ClampMin = "0"))
 	int32 SourceSection = 0;
 	
-	TArray<FProcMeshTangent> Tangents;
-	void BuildFromStaticMesh();
+	UPROPERTY(EditAnywhere, Category = "Cut Visual")
+	TObjectPtr<UMaterialInterface> CutMaterial;
 	
 private:
 	UPROPERTY(VisibleAnywhere)
@@ -49,10 +49,16 @@ private:
 	TArray<FVector> BaseVertices;
 	TArray<FVector> DeformedVertices;
 	
-	TArray<int32>		Triangles;
-	TArray<FVector>		Normals;
-	TArray<FVector2D>	UVs;
+	TArray<int32>			 Triangles;
+	TArray<FVector>			 Normals;
+	TArray<FVector2D>		 UVs;
+	TArray<FProcMeshTangent> Tangents;
 	
+	TArray<float> PushDepthCm;
+	TArray<FColor> Colors;
+	void BuildVertexColor();
+	
+	void BuildFromStaticMesh();
 	void BuildCyclinderData();
 	void UploadMesh();
 };

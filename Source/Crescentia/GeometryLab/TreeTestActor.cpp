@@ -1,6 +1,7 @@
 #include "TreeTestActor.h"
 #include "TreeDeformation.h"
 #include "KismetProceduralMeshLibrary.h"
+#include "TreeCutMask.h"
 
 ATreeTestActor::ATreeTestActor()
 {
@@ -18,9 +19,29 @@ void ATreeTestActor::OnConstruction(const FTransform& Transform)
 	else BuildCyclinderData();
 	
 	TreeDeformation::Apply(BaseVertices,Cuts,DeformedVertices);
+	TreeDeformation::ComputePushDepth(BaseVertices, DeformedVertices, PushDepthCm);
+	
+	BuildVertexColor();
+	
+	if (CutMaterial) TrunkMesh->SetMaterial(0, CutMaterial);
+	
 	TreeDeformation::RecalculateNormals(DeformedVertices,Triangles,Normals);
 	
 	UploadMesh();
+}
+
+void ATreeTestActor::BuildVertexColor()
+{
+	Colors.Init(FColor(0, 0, 0, 0), BaseVertices.Num());
+	
+	if (PushDepthCm.Num() != Colors.Num()) return;
+	
+	for (int32 k = 0; k < Colors.Num(); k++) Colors[k].A = TreeCutMask::EncodeDepth(PushDepthCm[k]); 
+	
+	float MaxPushDepthCm = 0.f;
+	for (const float& Depth : PushDepthCm) if (MaxPushDepthCm < Depth) MaxPushDepthCm = Depth;
+	
+	UE_LOG(LogTemp, Log, TEXT("Largest push depth:   %f"), MaxPushDepthCm);
 }
 
 void ATreeTestActor::BuildFromStaticMesh()
@@ -128,7 +149,7 @@ void ATreeTestActor::UploadMesh()
 		Triangles,
 		Normals,
 		UVs,
-		TArray<FColor>(),
+		Colors,
 		Tangents,
 		false);
 }
