@@ -51,7 +51,7 @@ void TreeDeformation::ComputePushDepth(const TArray<FVector>& BaseVertices, cons
 	
 	OutDepthCm.SetNumUninitialized(BaseVertices.Num());
 	
-	for (int32 k = 0; k < BaseVertices.Num(); k++)
+	for (int32 k = 0; k < BaseVertices.Num(); ++k)
 	{
 		const float Depth = FMath::Max(BaseVertices[k].Size2D() - DeformedVertices[k].Size2D(), 0);
 		OutDepthCm[k] = Depth;

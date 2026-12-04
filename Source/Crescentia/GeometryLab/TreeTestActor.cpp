@@ -18,7 +18,7 @@ void ATreeTestActor::OnConstruction(const FTransform& Transform)
 	if (SourceMesh) BuildFromStaticMesh();
 	else BuildCyclinderData();
 	
-	TreeDeformation::Apply(BaseVertices,Cuts,DeformedVertices);
+	TreeDeformation::Apply(BaseVertices, Cuts,DeformedVertices);
 	TreeDeformation::ComputePushDepth(BaseVertices, DeformedVertices, PushDepthCm);
 	
 	BuildVertexColor();
